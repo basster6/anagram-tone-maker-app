@@ -40,6 +40,7 @@ is out.
 |---|---|
 | Claude Desktop | `claude_desktop_config.json` |
 | Codex app, Codex CLI | `~/.codex/config.toml` |
+| Antigravity (CLI, IDE, app) | `~/.gemini/config/mcp_config.json` |
 | Gemini CLI | `~/.gemini/settings.json` |
 | Claude Code | `claude mcp add --scope user` |
 | Cursor | `~/.cursor/mcp.json` |

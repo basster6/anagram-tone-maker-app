@@ -18,6 +18,7 @@ const I18N = {
     hint: {
       "claude-desktop": "Quit Claude Desktop completely and open it again.",
       codex: "Restart the Codex app or Codex CLI.",
+      antigravity: "Reload it with /mcp in Antigravity CLI, or restart the server under MCP in the app.",
       gemini: "Applies from the next Gemini CLI session.",
       "claude-code": "Applies from the next Claude Code session.",
       cursor: "Shown in Cursor under Settings > MCP.",
@@ -57,6 +58,7 @@ const I18N = {
     hint: {
       "claude-desktop": "Claude Desktop을 완전히 종료한 뒤 다시 실행하면 적용됩니다.",
       codex: "Codex 앱이나 Codex CLI를 다시 실행하면 적용됩니다.",
+      antigravity: "Antigravity CLI에서는 /mcp로 설정을 다시 불러오고, 앱에서는 MCP 설정에서 서버를 다시 시작하면 적용됩니다.",
       gemini: "다음 Gemini CLI 세션부터 적용됩니다.",
       "claude-code": "다음 Claude Code 세션부터 적용됩니다.",
       cursor: "Cursor 설정의 MCP 항목에서 확인할 수 있습니다.",
