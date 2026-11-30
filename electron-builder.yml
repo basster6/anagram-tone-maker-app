@@ -13,6 +13,7 @@ extraResources:
 afterPack: scripts/after-pack.cjs
 mac:
   category: public.app-category.music
+  icon: icons/icon.png
   target: dmg
   # Signed ad-hoc in afterPack until there is a Developer ID certificate.
   identity: null
@@ -22,5 +23,6 @@ dmg:
   artifactName: Anagram-Tone-Maker-${version}-mac-${arch}.${ext}
 win:
   target: nsis
+  icon: icons/icon.png
 nsis:
   artifactName: Anagram-Tone-Maker-${version}-win-${arch}.${ext}
