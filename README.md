@@ -10,18 +10,23 @@ and the MCP server the AI apps talk to.
 
 ## Install
 
-Download the file for your computer from the latest release:
+**macOS**: paste this into Terminal. It installs the latest release into
+Applications and opens it, with no security warning to click through.
 
-- macOS, Apple Silicon: `Anagram-Tone-Maker-<version>-macOS-arm64.dmg`
-- macOS, Intel: `Anagram-Tone-Maker-<version>-macOS-x64.dmg`
-- Windows: `Anagram-Tone-Maker-<version>-win-x64.exe`
+```sh
+curl -fsSL https://raw.githubusercontent.com/basster6/anagram-tone-maker-app/main/install.sh | sh
+```
 
-The app is not signed by Apple or Microsoft yet, so the first launch asks for
-permission:
+Or download `Anagram-Tone-Maker-<version>-macOS-arm64.dmg` (Apple Silicon) or
+`-macOS-x64.dmg` (Intel) from the latest release. The app is not signed by Apple
+yet: open it once, close the warning, then go to *System Settings > Privacy &
+Security* and click *Open Anyway*.
 
-- **macOS**: open the app once, close the warning, then go to *System Settings >
-  Privacy & Security* and click *Open Anyway*.
-- **Windows**: on the SmartScreen warning click *More info > Run anyway*.
+**Windows**: download `Anagram-Tone-Maker-<version>-win-x64.exe` from the latest
+release. On the SmartScreen warning click *More info > Run anyway*.
+
+Both update themselves afterwards: a banner appears in the app when a new version
+is out.
 
 ## First run
 
