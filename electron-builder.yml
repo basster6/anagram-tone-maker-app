@@ -4,6 +4,7 @@ files:
   - main.js
   - preload.js
   - updater.js
+  - suite.js
   - renderer/**
   - package.json
 extraResources:

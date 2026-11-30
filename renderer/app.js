@@ -12,6 +12,9 @@ const I18N = {
     audioOn: "Ready for measuring", audioOff: "Not found",
     connected: "Connected", notConnected: "Not connected", notInstalled: "Not installed",
     connect: "Connect", disconnect: "Disconnect",
+    suiteQuit: "Quit", suiteOpen: "Open",
+    suiteQuitFailed: "Could not quit Darkglass Suite.",
+    suiteOpenFailed: "Could not open Darkglass Suite. Open it from the Start menu or the Applications folder.",
     hint: {
       "claude-desktop": "Quit Claude Desktop completely and open it again.",
       codex: "Restart the ChatGPT or Codex app.",
@@ -36,6 +39,9 @@ const I18N = {
     audioOn: "측정 가능", audioOff: "찾을 수 없음",
     connected: "연결됨", notConnected: "연결 안 됨", notInstalled: "설치되지 않음",
     connect: "연결", disconnect: "연결 해제",
+    suiteQuit: "종료", suiteOpen: "실행",
+    suiteQuitFailed: "Darkglass Suite를 종료하지 못했습니다.",
+    suiteOpenFailed: "Darkglass Suite를 실행하지 못했습니다. 시작 메뉴나 응용 프로그램 폴더에서 직접 실행하시기 바랍니다.",
     hint: {
       "claude-desktop": "Claude Desktop을 완전히 종료한 뒤 다시 실행하면 적용됩니다.",
       codex: "ChatGPT 또는 Codex 앱을 다시 실행하면 적용됩니다.",
@@ -81,6 +87,9 @@ function draw() {
     setDot("dotPedal", s.pedal ? "ok" : "bad");
     $("suite").textContent = s.suite ? t("suiteOn") : t("suiteOff");
     setDot("dotSuite", s.suite ? "warn" : s.suite === false ? "ok" : "");
+    $("suiteBtn").textContent = s.suite ? t("suiteQuit") : t("suiteOpen");
+    $("suiteBtn").className = s.suite ? "primary" : "";
+    $("suiteBtn").disabled = busy || s.suite == null;
     $("audio").textContent = s.audio ? t("audioOn") : t("audioOff");
     setDot("dotAudio", s.audio ? "ok" : "warn");
   }
@@ -128,6 +137,20 @@ async function toggle(c) {
   hint.classList.toggle("error", !r.ok);
   hint.textContent = r.ok ? `${c.label}: ${t("hint")[c.key] || ""}` : r.out;
   await refresh();
+}
+
+async function toggleSuite() {
+  const on = !last.suite;
+  busy = true;
+  $("suiteBtn").disabled = true;
+  const r = await window.api.suite(on);
+  busy = false;
+  const hint = $("hint");
+  hint.hidden = r.ok;
+  if (!r.ok) { hint.classList.add("error"); hint.textContent = t(on ? "suiteOpenFailed" : "suiteQuitFailed"); }
+  // 실행 직후에는 프로세스가 늦게 잡히므로 잠시 뒤 다시 조회
+  await refresh();
+  if (on) setTimeout(refresh, 2500);
 }
 
 async function setup() {
@@ -180,6 +203,7 @@ $("check").onclick = async () => {
 $("closeDoctor").onclick = () => $("doctor").close();
 $("folder").onclick = () => window.api.openFolder();
 $("retry").onclick = setup;
+$("suiteBtn").onclick = toggleSuite;
 
 let update = null;
 function drawUpdate() {

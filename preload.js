@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("api", {
   studio: lang => ipcRenderer.invoke("studio", lang),
   openFolder: () => ipcRenderer.invoke("open-folder"),
   version: () => ipcRenderer.invoke("version"),
+  suite: on => ipcRenderer.invoke("suite", on),
   updateCheck: () => ipcRenderer.invoke("update-check"),
   updateInstall: () => ipcRenderer.invoke("update-install"),
   onUpdateProgress: fn => ipcRenderer.on("update-progress", (_e, p) => fn(p)),
