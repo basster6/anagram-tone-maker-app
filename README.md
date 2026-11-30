@@ -1,6 +1,6 @@
 # Anagram Tone Maker (desktop app)
 
-Connects a **Darkglass Anagram** to Claude Desktop, ChatGPT and other AI apps, so
+Connects a **Darkglass Anagram** to Claude Desktop, Codex, Gemini CLI and other AI apps, so
 you can ask for a tone in a chat and hear it on the pedal. No terminal, no Python
 install, no config files.
 
@@ -39,12 +39,13 @@ is out.
 | AI app | How it connects |
 |---|---|
 | Claude Desktop | `claude_desktop_config.json` |
-| ChatGPT desktop, Codex | `~/.codex/config.toml` |
+| Codex app, Codex CLI | `~/.codex/config.toml` |
+| Gemini CLI | `~/.gemini/settings.json` |
 | Claude Code | `claude mcp add --scope user` |
 | Cursor | `~/.cursor/mcp.json` |
 | LM Studio | `~/.lmstudio/mcp.json` |
 
-ChatGPT on the web, Gemini and other apps that only accept a remote server URL
+The ChatGPT app, Gemini on the web and other apps that only accept a remote server URL
 cannot reach a pedal on your desk.
 
 **Open Studio** shows measurements and recordings, and lets you compare takes.

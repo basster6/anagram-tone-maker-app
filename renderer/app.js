@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 
 const I18N = {
   en: {
-    tagline: "Lets Claude, ChatGPT and other AI apps work with your Anagram.",
+    tagline: "Lets Claude, Codex, Gemini and other AI apps work with your Anagram.",
     preparing: "Preparing the tools", copying: "Copying files…", env: "Setting up Python. The first run takes about a minute.",
     setupFailed: "Setup failed", retry: "Retry",
     pedal: "Pedal", apps: "AI apps", ask: "Example request", audio: "Audio", checking: "Checking…",
@@ -17,7 +17,8 @@ const I18N = {
     suiteOpenFailed: "Could not open Darkglass Suite. Open it from the Start menu or the Applications folder.",
     hint: {
       "claude-desktop": "Quit Claude Desktop completely and open it again.",
-      codex: "Restart the ChatGPT or Codex app.",
+      codex: "Restart the Codex app or Codex CLI.",
+      gemini: "Applies from the next Gemini CLI session.",
       "claude-code": "Applies from the next Claude Code session.",
       cursor: "Shown in Cursor under Settings > MCP.",
       lmstudio: "Restart LM Studio.",
@@ -30,7 +31,7 @@ const I18N = {
     downloading: p => `Downloading the update… ${p}%`, restarting: "Installing. The app restarts on its own.", manual: "The new version is shown in Finder. Move it into Applications to finish.", updateFailed: "Update failed",
   },
   ko: {
-    tagline: "Claude, ChatGPT 같은 AI 앱이 Anagram을 다룰 수 있게 연결합니다.",
+    tagline: "Claude, Codex, Gemini 같은 AI 앱이 Anagram을 다룰 수 있게 연결합니다.",
     preparing: "도구 준비 중", copying: "파일 복사 중…", env: "Python 환경을 구성하고 있습니다. 첫 실행은 1분가량 걸립니다.",
     setupFailed: "준비 실패", retry: "다시 시도",
     pedal: "페달", apps: "AI 앱", ask: "요청 예시", audio: "오디오", checking: "확인 중",
@@ -44,7 +45,8 @@ const I18N = {
     suiteOpenFailed: "Darkglass Suite를 실행하지 못했습니다. 시작 메뉴나 응용 프로그램 폴더에서 직접 실행하시기 바랍니다.",
     hint: {
       "claude-desktop": "Claude Desktop을 완전히 종료한 뒤 다시 실행하면 적용됩니다.",
-      codex: "ChatGPT 또는 Codex 앱을 다시 실행하면 적용됩니다.",
+      codex: "Codex 앱이나 Codex CLI를 다시 실행하면 적용됩니다.",
+      gemini: "다음 Gemini CLI 세션부터 적용됩니다.",
       "claude-code": "다음 Claude Code 세션부터 적용됩니다.",
       cursor: "Cursor 설정의 MCP 항목에서 확인할 수 있습니다.",
       lmstudio: "LM Studio를 다시 실행하면 적용됩니다.",
