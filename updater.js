@@ -36,7 +36,7 @@ class Updater {
   async install(onProgress) {
     const file = path.join(os.tmpdir(), this.asset.name);
     await this.download(file, onProgress);
-    return WIN ? this.runInstaller(file) : this.replaceApp(file);
+    return WIN ? await this.runInstaller(file) : this.replaceApp(file);
   }
 
   async download(file, onProgress) {
@@ -52,12 +52,25 @@ class Updater {
       got += value.length;
       onProgress(Math.floor((got / this.asset.size) * 100));
     }
-    await new Promise((resolve, reject) => out.end(err => (err ? reject(err) : resolve())));
+    // finish 뒤에도 핸들이 남아 있으면 Windows 에서 실행이 EBUSY 로 실패하므로 close 까지 대기
+    await new Promise((resolve, reject) => { out.once("close", resolve); out.once("error", reject); out.end(); });
   }
 
-  // NSIS 무인 설치 후 --force-run 으로 앱 재실행
-  runInstaller(file) {
-    spawn(file, ["/S", "--force-run"], { detached: true, stdio: "ignore" }).unref();
+  // NSIS 무인 설치 후 --force-run 으로 앱 재실행. 백신 검사로 잠긴 동안은 재시도
+  async runInstaller(file) {
+    for (let i = 0; ; i++) {
+      try {
+        await new Promise((resolve, reject) => {
+          const child = spawn(file, ["/S", "--force-run"], { detached: true, stdio: "ignore" });
+          child.once("spawn", () => { child.unref(); resolve(); });
+          child.once("error", reject);
+        });
+        break;
+      } catch (err) {
+        if (err.code !== "EBUSY" || i >= 20) throw err;
+        await new Promise(r => setTimeout(r, 500));
+      }
+    }
     app.quit();
     return "auto";
   }
