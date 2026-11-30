@@ -12,8 +12,8 @@ and the MCP server the AI apps talk to.
 
 Download the file for your computer from the latest release:
 
-- macOS, Apple Silicon: `Anagram-Tone-Maker-<version>-mac-arm64.dmg`
-- macOS, Intel: `Anagram-Tone-Maker-<version>-mac-x64.dmg`
+- macOS, Apple Silicon: `Anagram-Tone-Maker-<version>-macOS-arm64.dmg`
+- macOS, Intel: `Anagram-Tone-Maker-<version>-macOS-x64.dmg`
 - Windows: `Anagram-Tone-Maker-<version>-win-x64.exe`
 
 The app is not signed by Apple or Microsoft yet, so the first launch asks for

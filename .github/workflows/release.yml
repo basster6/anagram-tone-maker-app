@@ -1,4 +1,4 @@
-# Builds the macOS dmgs and the Windows installer. A v* tag also publishes them as a
+# Builds the macOS dmgs and update zips, and the Windows installer. A v* tag also publishes them as a
 # GitHub release; a manual run only keeps them as workflow artifacts.
 name: release
 
@@ -18,7 +18,7 @@ jobs:
         include:
           - os: macos-15
             uv: mac-arm64 mac-x64
-            package: npx electron-builder --mac dmg:arm64 --publish never && npx electron-builder --mac dmg:x64 --publish never
+            package: npx electron-builder --mac dmg:arm64 zip:arm64 --publish never && npx electron-builder --mac dmg:x64 zip:x64 --publish never
           - os: windows-latest
             uv: win-x64
             package: npx electron-builder --win nsis:x64 --publish never
@@ -41,6 +41,7 @@ jobs:
           name: dist-${{ matrix.os }}
           path: |
             dist/*.dmg
+            dist/*.zip
             dist/*.exe
 
   release:

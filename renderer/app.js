@@ -27,7 +27,7 @@ const I18N = {
     studio: "Open Studio", check: "Run check", folder: "Open data folder",
     checkTitle: "Check", running: "Running the check…", close: "Close",
     updateReady: v => `Version ${v} is available`, update: "Update",
-    downloading: p => `Downloading the update… ${p}%`, restarting: "Installing. The app restarts on its own.", manual: "The disk image is open. Drag the app into Applications to finish.", updateFailed: "Update failed",
+    downloading: p => `Downloading the update… ${p}%`, restarting: "Installing. The app restarts on its own.", manual: "The new version is shown in Finder. Move it into Applications to finish.", updateFailed: "Update failed",
   },
   ko: {
     tagline: "Claude, ChatGPT 같은 AI 앱이 Anagram을 다룰 수 있게 연결합니다.",
@@ -54,7 +54,7 @@ const I18N = {
     studio: "스튜디오 열기", check: "점검 실행", folder: "데이터 폴더 열기",
     checkTitle: "점검 결과", running: "점검 중…", close: "닫기",
     updateReady: v => `새 버전 ${v} 업데이트 가능`, update: "업데이트",
-    downloading: p => `업데이트 다운로드 중 ${p}%`, restarting: "설치 중입니다. 완료되면 앱이 자동으로 다시 실행됩니다.", manual: "디스크 이미지가 열렸습니다. 앱을 응용 프로그램 폴더로 옮기면 업데이트가 완료됩니다.", updateFailed: "업데이트 실패",
+    downloading: p => `업데이트 다운로드 중 ${p}%`, restarting: "설치 중입니다. 완료되면 앱이 자동으로 다시 실행됩니다.", manual: "새 버전을 Finder에 표시했습니다. 응용 프로그램 폴더로 옮기면 업데이트가 완료됩니다.", updateFailed: "업데이트 실패",
   },
 };
 

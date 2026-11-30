@@ -16,13 +16,15 @@ afterPack: scripts/after-pack.cjs
 mac:
   category: public.app-category.music
   icon: icons/icon.png
-  target: dmg
+  target: [dmg, zip]
+  # zip 은 앱 내 업데이트용. dmg 이름은 v0.1.5 이하의 dmg 기반 업데이트가 찾지 못하도록 변경
+  artifactName: Anagram-Tone-Maker-${version}-mac-${arch}.${ext}
   # Signed ad-hoc in afterPack until there is a Developer ID certificate.
   identity: null
   extendInfo:
     NSMicrophoneUsageDescription: Measuring a tone records what the Anagram plays back over USB.
 dmg:
-  artifactName: Anagram-Tone-Maker-${version}-mac-${arch}.${ext}
+  artifactName: Anagram-Tone-Maker-${version}-macOS-${arch}.${ext}
 win:
   target: nsis
   icon: icons/icon.png
