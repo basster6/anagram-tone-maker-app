@@ -3,6 +3,7 @@ productName: Anagram Tone Maker
 files:
   - main.js
   - preload.js
+  - updater.js
   - renderer/**
   - package.json
 extraResources:

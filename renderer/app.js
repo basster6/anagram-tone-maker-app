@@ -23,6 +23,8 @@ const I18N = {
     copy: "Copy", copied: "Copied",
     studio: "Open Studio", check: "Run check", folder: "Open data folder",
     checkTitle: "Check", running: "Running the check…", close: "Close",
+    updateReady: v => `Version ${v} is available`, update: "Update",
+    downloading: p => `Downloading the update… ${p}%`, restarting: "Installing. The app restarts on its own.", manual: "The disk image is open. Drag the app into Applications to finish.", updateFailed: "Update failed",
   },
   ko: {
     tagline: "Claude, ChatGPT 같은 AI 앱이 Anagram을 다룰 수 있게 연결합니다.",
@@ -45,6 +47,8 @@ const I18N = {
     copy: "복사", copied: "복사됨",
     studio: "스튜디오 열기", check: "점검 실행", folder: "데이터 폴더 열기",
     checkTitle: "점검 결과", running: "점검 중…", close: "닫기",
+    updateReady: v => `새 버전 ${v} 업데이트 가능`, update: "업데이트",
+    downloading: p => `업데이트 다운로드 중 ${p}%`, restarting: "설치 중입니다. 완료되면 앱이 자동으로 다시 실행됩니다.", manual: "디스크 이미지가 열렸습니다. 앱을 응용 프로그램 폴더로 옮기면 업데이트가 완료됩니다.", updateFailed: "업데이트 실패",
   },
 };
 
@@ -61,6 +65,7 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.v === lang));
   $("prompt").textContent = t("prompt");
+  if (typeof drawUpdate === "function") drawUpdate();
   draw();
 }
 
@@ -175,6 +180,26 @@ $("check").onclick = async () => {
 $("closeDoctor").onclick = () => $("doctor").close();
 $("folder").onclick = () => window.api.openFolder();
 $("retry").onclick = setup;
+
+let update = null;
+function drawUpdate() {
+  if (!update) return;
+  $("update").hidden = false;
+  $("updateTitle").textContent = t("updateReady")(update.version);
+}
+$("updateBtn").onclick = async () => {
+  $("updateBtn").disabled = true;
+  $("update").classList.remove("error");
+  $("updateLine").textContent = t("downloading")(0);
+  const r = await window.api.updateInstall();
+  if (r.ok) { $("updateLine").textContent = t(r.mode === "manual" ? "manual" : "restarting"); return; }
+  $("update").classList.add("error");
+  $("updateTitle").textContent = t("updateFailed");
+  $("updateLine").textContent = r.error;
+  $("updateBtn").disabled = false;
+};
+window.api.onUpdateProgress(p => { $("updateLine").textContent = t("downloading")(p); });
+window.api.updateCheck().then(u => { update = u; drawUpdate(); });
 
 ["studio", "check"].forEach(id => { $(id).disabled = true; });
 window.api.version().then(v => { $("version").textContent = `v${v.app}${v.core ? " · core " + v.core.split("-")[0] : ""}`; });

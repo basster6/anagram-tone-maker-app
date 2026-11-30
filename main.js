@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
+const updater = require("./updater");
 
 const WIN = process.platform === "win32";
 const RES = app.isPackaged ? process.resourcesPath : path.join(__dirname, "build");
@@ -127,6 +128,8 @@ ipcMain.handle("connect", async (_e, key, on) => {
 ipcMain.handle("doctor", async () => (await cli("doctor")).out);
 ipcMain.handle("studio", (_e, lang) => openStudio(lang));
 ipcMain.handle("open-folder", () => shell.openPath(CORE));
+ipcMain.handle("update-check", () => updater.check());
+ipcMain.handle("update-install", () => updater.install(p => send("update-progress", p)).then(mode => ({ ok: true, mode }), err => ({ ok: false, error: String(err) })));
 ipcMain.handle("version", () => ({ app: app.getVersion(), core: readText(path.join(RES, "core", "VERSION")) }));
 
 app.whenReady().then(createWindow);
