@@ -82,6 +82,7 @@ class Updater {
     await new Promise((resolve, reject) => execFile("ditto", ["-x", "-k", file, stage], err => (err ? reject(err) : resolve())));
     const src = path.join(stage, `${app.getName()}.app`);
     if (!fs.existsSync(path.join(src, "Contents", "Info.plist"))) throw new Error("The update archive has no app inside.");
+    fs.rmSync(file, { force: true });
     const target = path.resolve(process.execPath, "../../..");
     let writable = !target.includes("/AppTranslocation/");
     try { fs.accessSync(path.dirname(target), fs.constants.W_OK); } catch { writable = false; }
