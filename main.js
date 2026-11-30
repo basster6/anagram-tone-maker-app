@@ -3,6 +3,7 @@
 const { app, BrowserWindow, ipcMain, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
+const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
 
@@ -79,9 +80,14 @@ function freePort() {
   });
 }
 
+// fetch 는 본문을 읽지 않은 채 서버가 연결을 닫으면 undici assertion 으로 main 프로세스가 종료됨
+const ping = url => new Promise(resolve => {
+  http.get(url, res => { res.resume(); resolve(res.statusCode === 200); }).on("error", () => resolve(false));
+});
+
 async function waitFor(url, tries = 50) {
   for (let i = 0; i < tries; i++) {
-    try { if ((await fetch(url)).ok) return true; } catch { /* not up yet */ }
+    if (await ping(url)) return true;
     await new Promise(r => setTimeout(r, 200));
   }
   return false;
@@ -91,7 +97,7 @@ async function openStudio(lang) {
   if (studioWin && !studioWin.isDestroyed()) { studioWin.focus(); return { ok: true }; }
   if (!studio) {
     const port = await freePort();
-    studio = { port, child: spawn(PY, [path.join(CORE, "tools", "cli.py"), "studio", "--port", String(port)], { cwd: CORE, windowsHide: true }) };
+    studio = { port, child: spawn(PY, [path.join(CORE, "tools", "cli.py"), "studio", "--port", String(port)], { cwd: CORE, windowsHide: true, stdio: "ignore" }) };
     studio.child.on("close", () => { studio = null; });
   }
   const base = `http://127.0.0.1:${studio.port}/`;

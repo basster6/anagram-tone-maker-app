@@ -1,7 +1,7 @@
 {
   "name": "anagram-tone-maker-app",
   "productName": "Anagram Tone Maker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Connects a Darkglass Anagram to Claude, ChatGPT and other AI apps.",
   "main": "main.js",
   "license": "MIT",
