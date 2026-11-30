@@ -16,7 +16,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             uv: mac-arm64 mac-x64
             package: npx electron-builder --mac dmg:arm64 --publish never && npx electron-builder --mac dmg:x64 --publish never
           - os: windows-latest
