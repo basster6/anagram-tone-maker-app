@@ -8,6 +8,10 @@ It is a launcher around [anagram-tone-maker](https://github.com/basster6/anagram
 which does the actual work: the pedal's USB protocol, the preset format, measuring,
 and the MCP server the AI apps talk to.
 
+The launcher approach (ship uv, set up Python on first run, register the server
+with each AI app from one button) follows [Patchbay](https://github.com/lexasoft123/qc-mcp/tree/main/app),
+the Quad Cortex launcher of qc-mcp.
+
 ## Install
 
 Download the file for your computer from the latest release:
