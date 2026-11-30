@@ -23,6 +23,17 @@ const I18N = {
       cursor: "Shown in Cursor under Settings > MCP.",
       lmstudio: "Restart LM Studio.",
     },
+    services: "Services",
+    t3kAbout: "Looks up which gear a TONE3000 NAM model captured.",
+    t3kSaved: "API key saved", t3kMissing: "No API key",
+    t3kAdd: "Add key", t3kRemove: "Remove key",
+    t3kTitle: "TONE3000 API key",
+    t3kStep1: "Sign in to TONE3000.",
+    t3kStep2: "Open Settings > API and generate your keys.",
+    t3kStep3: "Copy the Secret Key (it starts with t3k_cs_) and paste it below.",
+    t3kOpen: "Open TONE3000 settings",
+    t3kNote: "The key is stored only in this computer's data folder and is used only to look up NAM models.",
+    save: "Save", cancel: "Cancel",
     prompt: "Read the Anagram tone guide first, then design a warm Motown bass tone with a verse scene and a chorus scene and let me hear it.",
     copy: "Copy", copied: "Copied",
     studio: "Open Studio", check: "Run check", folder: "Open data folder",
@@ -51,6 +62,17 @@ const I18N = {
       cursor: "Cursor 설정의 MCP 항목에서 확인할 수 있습니다.",
       lmstudio: "LM Studio를 다시 실행하면 적용됩니다.",
     },
+    services: "서비스 연동",
+    t3kAbout: "TONE3000 NAM 모델이 어떤 장비를 캡처했는지 조회합니다.",
+    t3kSaved: "API 키 저장됨", t3kMissing: "API 키 없음",
+    t3kAdd: "키 입력", t3kRemove: "키 삭제",
+    t3kTitle: "TONE3000 API 키",
+    t3kStep1: "TONE3000에 로그인합니다.",
+    t3kStep2: "Settings의 API 항목에서 키를 발급합니다.",
+    t3kStep3: "t3k_cs_로 시작하는 Secret Key를 복사해 아래 칸에 붙여넣습니다.",
+    t3kOpen: "TONE3000 설정 열기",
+    t3kNote: "키는 이 컴퓨터의 데이터 폴더에만 저장되며 NAM 모델 조회에만 사용됩니다.",
+    save: "저장", cancel: "취소",
     prompt: "먼저 Anagram 톤 가이드를 읽고, 벌스 씬과 코러스 씬이 있는 따뜻한 모타운 베이스 톤을 설계해서 들려줘.",
     copy: "복사", copied: "복사됨",
     studio: "스튜디오 열기", check: "점검 실행", folder: "데이터 폴더 열기",
@@ -71,6 +93,7 @@ let busy = false;
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("[data-t-title]").forEach(el => { el.title = t(el.dataset.tTitle); });
   document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.v === lang));
   $("prompt").textContent = t("prompt");
   if (typeof drawUpdate === "function") drawUpdate();
@@ -96,6 +119,12 @@ function draw() {
     setDot("dotAudio", s.audio ? "ok" : "warn");
   }
   drawClients(s && !s.error ? s.clients : []);
+  const key = s && !s.error ? s.tone3000 : null;
+  $("t3k").textContent = key == null ? t("checking") : key ? t("t3kSaved") : t("t3kMissing");
+  setDot("dotT3k", key ? "ok" : "");
+  $("t3kBtn").textContent = key ? t("t3kRemove") : t("t3kAdd");
+  $("t3kBtn").className = key ? "" : "primary";
+  $("t3kBtn").disabled = busy || key == null;
 }
 
 function drawClients(clients) {
@@ -206,6 +235,35 @@ $("closeDoctor").onclick = () => $("doctor").close();
 $("folder").onclick = () => window.api.openFolder();
 $("retry").onclick = setup;
 $("suiteBtn").onclick = toggleSuite;
+
+// TONE3000 키: 입력 창에서 확인 후 저장, 저장된 상태에서는 삭제
+const cleanError = out => out.replace(/^\w+Error: /, "");
+$("t3kBtn").onclick = async () => {
+  if (!last.tone3000) {
+    $("t3kKey").value = "";
+    $("t3kError").hidden = true;
+    $("t3kDialog").showModal();
+    return;
+  }
+  busy = true; draw();
+  await window.api.tone3000(null);
+  busy = false;
+  await refresh();
+};
+$("t3kCancel").onclick = () => $("t3kDialog").close();
+$("t3kForm").onsubmit = async e => {
+  e.preventDefault();
+  const key = $("t3kKey").value.trim();
+  if (!key) return;
+  $("t3kSave").disabled = true;
+  $("t3kSave").textContent = t("checking");
+  const r = await window.api.tone3000(key);
+  $("t3kSave").disabled = false;
+  $("t3kSave").textContent = t("save");
+  if (!r.ok) { $("t3kError").hidden = false; $("t3kError").textContent = cleanError(r.out); return; }
+  $("t3kDialog").close();
+  await refresh();
+};
 
 let update = null;
 function drawUpdate() {

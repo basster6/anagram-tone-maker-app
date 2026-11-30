@@ -50,6 +50,13 @@
   </section>
 
   <section class="card">
+    <h2 data-t="services"></h2>
+    <ul class="rows">
+      <li><span class="dot" id="dotT3k"></span><span class="name" data-t-title="t3kAbout">TONE3000</span><span class="state" id="t3k"></span><button id="t3kBtn" disabled></button></li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2 data-t="ask"></h2>
     <div class="ask">
       <p id="prompt"></p>
@@ -70,6 +77,25 @@
 <dialog id="doctor">
   <div class="dialog-head"><h2 data-t="checkTitle"></h2><button class="ghost" id="closeDoctor" data-t="close"></button></div>
   <pre id="doctorOut"></pre>
+</dialog>
+
+<dialog id="t3kDialog">
+  <form method="dialog" id="t3kForm">
+    <div class="dialog-head"><h2 data-t="t3kTitle"></h2></div>
+    <ol class="steps">
+      <li data-t="t3kStep1"></li>
+      <li data-t="t3kStep2"></li>
+      <li data-t="t3kStep3"></li>
+    </ol>
+    <a class="link" href="https://www.tone3000.com/settings" target="_blank" data-t="t3kOpen"></a>
+    <input id="t3kKey" type="password" autocomplete="off" spellcheck="false" placeholder="t3k_cs_...">
+    <p class="muted small" data-t="t3kNote"></p>
+    <p class="hint error" id="t3kError" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" id="t3kCancel" data-t="cancel"></button>
+      <button type="submit" class="primary" id="t3kSave" data-t="save"></button>
+    </div>
+  </form>
 </dialog>
 
 <script src="app.js"></script>
