@@ -1,0 +1,26 @@
+appId: io.github.basster6.anagram-tone-maker
+productName: Anagram Tone Maker
+files:
+  - main.js
+  - preload.js
+  - renderer/**
+  - package.json
+extraResources:
+  - from: build/core
+    to: core
+  - from: build/uv/${os}-${arch}
+    to: uv
+afterPack: scripts/after-pack.cjs
+mac:
+  category: public.app-category.music
+  target: dmg
+  # Signed ad-hoc in afterPack until there is a Developer ID certificate.
+  identity: null
+  extendInfo:
+    NSMicrophoneUsageDescription: Measuring a tone records what the Anagram plays back over USB.
+dmg:
+  artifactName: Anagram-Tone-Maker-${version}-mac-${arch}.${ext}
+win:
+  target: nsis
+nsis:
+  artifactName: Anagram-Tone-Maker-${version}-win-${arch}.${ext}

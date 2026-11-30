@@ -1,0 +1,18 @@
+{
+  "name": "anagram-tone-maker-app",
+  "productName": "Anagram Tone Maker",
+  "version": "0.1.0",
+  "description": "Connects a Darkglass Anagram to Claude, ChatGPT and other AI apps.",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "basster6",
+  "scripts": {
+    "fetch": "node scripts/fetch-core.mjs && node scripts/fetch-uv.mjs",
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "26.18.1"
+  }
+}

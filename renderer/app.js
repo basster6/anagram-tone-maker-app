@@ -1,0 +1,184 @@
+// The launcher window: setup progress, pedal status, AI app connections.
+const $ = id => document.getElementById(id);
+
+const I18N = {
+  en: {
+    tagline: "Lets Claude, ChatGPT and other AI apps work with your Anagram.",
+    preparing: "Preparing the tools", copying: "Copying files…", env: "Setting up Python. The first run takes about a minute.",
+    setupFailed: "Setup failed", retry: "Retry",
+    pedal: "Pedal", apps: "AI apps", ask: "Example request", audio: "Audio", checking: "Checking…",
+    pedalOn: "Connected over USB", pedalOff: "Not found. Check the USB data cable and that the pedal is on.",
+    suiteOff: "Closed", suiteOn: "Running. Quit it while an AI app works with the pedal.",
+    audioOn: "Ready for measuring", audioOff: "Not found",
+    connected: "Connected", notConnected: "Not connected", notInstalled: "Not installed",
+    connect: "Connect", disconnect: "Disconnect",
+    hint: {
+      "claude-desktop": "Quit Claude Desktop completely and open it again.",
+      codex: "Restart the ChatGPT or Codex app.",
+      "claude-code": "Applies from the next Claude Code session.",
+      cursor: "Shown in Cursor under Settings > MCP.",
+      lmstudio: "Restart LM Studio.",
+    },
+    prompt: "Read the Anagram tone guide first, then design a warm Motown bass tone with a verse scene and a chorus scene and let me hear it.",
+    copy: "Copy", copied: "Copied",
+    studio: "Open Studio", check: "Run check", folder: "Open data folder",
+    checkTitle: "Check", running: "Running the check…", close: "Close",
+  },
+  ko: {
+    tagline: "Claude, ChatGPT 같은 AI 앱이 Anagram을 다룰 수 있게 연결합니다.",
+    preparing: "도구 준비 중", copying: "파일 복사 중…", env: "Python 환경을 구성하고 있습니다. 첫 실행은 1분가량 걸립니다.",
+    setupFailed: "준비 실패", retry: "다시 시도",
+    pedal: "페달", apps: "AI 앱", ask: "요청 예시", audio: "오디오", checking: "확인 중",
+    pedalOn: "USB 연결됨", pedalOff: "찾을 수 없습니다. USB 데이터 케이블과 페달 전원을 확인하시기 바랍니다.",
+    suiteOff: "종료됨", suiteOn: "실행 중입니다. AI 앱이 페달을 다루는 동안에는 종료해야 합니다.",
+    audioOn: "측정 가능", audioOff: "찾을 수 없음",
+    connected: "연결됨", notConnected: "연결 안 됨", notInstalled: "설치되지 않음",
+    connect: "연결", disconnect: "연결 해제",
+    hint: {
+      "claude-desktop": "Claude Desktop을 완전히 종료한 뒤 다시 실행하면 적용됩니다.",
+      codex: "ChatGPT 또는 Codex 앱을 다시 실행하면 적용됩니다.",
+      "claude-code": "다음 Claude Code 세션부터 적용됩니다.",
+      cursor: "Cursor 설정의 MCP 항목에서 확인할 수 있습니다.",
+      lmstudio: "LM Studio를 다시 실행하면 적용됩니다.",
+    },
+    prompt: "먼저 Anagram 톤 가이드를 읽고, 벌스 씬과 코러스 씬이 있는 따뜻한 모타운 베이스 톤을 설계해서 들려줘.",
+    copy: "복사", copied: "복사됨",
+    studio: "스튜디오 열기", check: "점검 실행", folder: "데이터 폴더 열기",
+    checkTitle: "점검 결과", running: "점검 중…", close: "닫기",
+  },
+};
+
+const stored = (() => { try { return localStorage.getItem("lang"); } catch { return null; } })();
+let lang = stored || (navigator.language.startsWith("ko") ? "ko" : "en");
+const t = k => I18N[lang][k] ?? I18N.en[k];
+
+let ready = false;
+let last = null;
+let busy = false;
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.v === lang));
+  $("prompt").textContent = t("prompt");
+  draw();
+}
+
+function setDot(id, cls) { $(id).className = "dot" + (cls ? " " + cls : ""); }
+
+function draw() {
+  const s = last;
+  if (!s || s.error) {
+    ["pedal", "suite", "audio"].forEach(id => { $(id).textContent = t("checking"); });
+    ["dotPedal", "dotSuite", "dotAudio"].forEach(id => setDot(id, ""));
+  } else {
+    $("pedal").textContent = s.pedal ? t("pedalOn") : t("pedalOff");
+    setDot("dotPedal", s.pedal ? "ok" : "bad");
+    $("suite").textContent = s.suite ? t("suiteOn") : t("suiteOff");
+    setDot("dotSuite", s.suite ? "warn" : s.suite === false ? "ok" : "");
+    $("audio").textContent = s.audio ? t("audioOn") : t("audioOff");
+    setDot("dotAudio", s.audio ? "ok" : "warn");
+  }
+  drawClients(s && !s.error ? s.clients : []);
+}
+
+function drawClients(clients) {
+  const list = $("clients");
+  list.replaceChildren();
+  const sorted = [...clients].sort((a, b) => Number(b.installed) - Number(a.installed));
+  for (const c of sorted) {
+    const li = document.createElement("li");
+    if (!c.installed) li.className = "absent";
+    const dot = document.createElement("span");
+    dot.className = "dot" + (c.connected ? " ok" : "");
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = c.label;
+    const state = document.createElement("span");
+    state.className = "state";
+    state.textContent = c.error || (c.connected ? t("connected") : c.installed ? t("notConnected") : t("notInstalled"));
+    const btn = document.createElement("button");
+    btn.textContent = c.connected ? t("disconnect") : t("connect");
+    if (!c.connected && c.installed) btn.className = "primary";
+    btn.disabled = busy || (!c.installed && !c.connected);
+    btn.onclick = () => toggle(c);
+    li.append(dot, name, state, btn);
+    list.append(li);
+  }
+}
+
+async function refresh() {
+  if (!ready || busy) return;
+  const s = await window.api.status();
+  if (!busy) { last = s; draw(); }
+}
+
+async function toggle(c) {
+  busy = true;
+  draw();
+  const r = await window.api.connect(c.key, !c.connected);
+  busy = false;
+  const hint = $("hint");
+  hint.hidden = false;
+  hint.classList.toggle("error", !r.ok);
+  hint.textContent = r.ok ? `${c.label}: ${t("hint")[c.key] || ""}` : r.out;
+  await refresh();
+}
+
+async function setup() {
+  $("setup").hidden = true;
+  $("setup").classList.remove("error");
+  $("retry").hidden = true;
+  const r = await window.api.setup();
+  if (!r.ok) {
+    $("setup").hidden = false;
+    $("setup").classList.add("error");
+    $("setupTitle").textContent = t("setupFailed");
+    $("setupLine").textContent = r.error;
+    $("retry").hidden = false;
+    return;
+  }
+  $("setup").hidden = true;
+  ready = true;
+  ["studio", "check"].forEach(id => { $(id).disabled = false; });
+  await refresh();
+}
+
+window.api.onProgress(p => {
+  $("setup").hidden = false;
+  $("setupTitle").textContent = t("preparing");
+  $("setupLine").textContent = p.line || (p.step === "copy" ? t("copying") : t("env"));
+});
+
+document.querySelectorAll("#lang button").forEach(b => {
+  b.onclick = () => {
+    lang = b.dataset.v;
+    try { localStorage.setItem("lang", lang); } catch { /* private storage */ }
+    applyLang();
+  };
+});
+
+$("copy").onclick = async () => {
+  await navigator.clipboard.writeText(t("prompt"));
+  $("copy").textContent = t("copied");
+  setTimeout(() => { $("copy").textContent = t("copy"); }, 1500);
+};
+$("studio").onclick = async () => {
+  const r = await window.api.studio(lang);
+  if (!r.ok) { $("hint").hidden = false; $("hint").classList.add("error"); $("hint").textContent = r.error; }
+};
+$("check").onclick = async () => {
+  $("doctorOut").textContent = t("running");
+  $("doctor").showModal();
+  $("doctorOut").textContent = await window.api.doctor();
+};
+$("closeDoctor").onclick = () => $("doctor").close();
+$("folder").onclick = () => window.api.openFolder();
+$("retry").onclick = setup;
+
+["studio", "check"].forEach(id => { $(id).disabled = true; });
+window.api.version().then(v => { $("version").textContent = `v${v.app}${v.core ? " · core " + v.core.split("-")[0] : ""}`; });
+applyLang();
+setup();
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 4000);
+window.addEventListener("focus", refresh);
